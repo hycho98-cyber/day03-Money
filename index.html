@@ -69,6 +69,7 @@
 
     h2 {
       margin: 0 0 10px;
+      background: var(--paper); /* 공책 줄이 글자에 겹치지 않게 가린다 */
       font-size: 18px;
       line-height: 30px;
     }
@@ -395,6 +396,7 @@
 
     function deleteRecord(target) {
       if (!confirm(`"${target.description}" 기록을 삭제할까요?`)) return;
+      message.textContent = "";
       records = records.filter((record) => record.id !== target.id);
       saveRecords();
       render();
