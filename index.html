@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>용돈기입장</title>
+  <style>
+    /* 3단계(디자인)에서 작성 */
+  </style>
+</head>
+<body>
+  <h1>용돈기입장</h1>
+
+  <section>
+    <h2>현재 잔액</h2>
+    <p id="balance">0원</p>
+  </section>
+
+  <section>
+    <h2>기록 추가</h2>
+    <form id="record-form">
+      <label>날짜
+        <input type="date" id="date">
+      </label>
+      <label>내용
+        <input type="text" id="description" placeholder="예: 간식, 버스비">
+      </label>
+      <label>금액(원)
+        <input type="number" id="amount" min="1" step="1">
+      </label>
+      <label>구분
+        <select id="type">
+          <option value="expense">지출</option>
+          <option value="income">수입</option>
+        </select>
+      </label>
+      <label>카테고리
+        <select id="category">
+          <option value="식비">식비</option>
+          <option value="교통">교통</option>
+          <option value="문화생활">문화생활</option>
+          <option value="기타">기타</option>
+        </select>
+      </label>
+      <button type="submit">추가</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>카테고리별 지출 비율</h2>
+    <ul id="ratio-list">
+      <li>식비 <span data-category="식비">0%</span></li>
+      <li>교통 <span data-category="교통">0%</span></li>
+      <li>문화생활 <span data-category="문화생활">0%</span></li>
+      <li>기타 <span data-category="기타">0%</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>기록 목록</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>날짜</th>
+          <th>내용</th>
+          <th>금액</th>
+          <th>구분</th>
+          <th>카테고리</th>
+          <th>삭제</th>
+        </tr>
+      </thead>
+      <tbody id="record-list">
+        <!-- 2단계(기능)에서 기록이 채워짐 -->
+      </tbody>
+    </table>
+  </section>
+
+  <script>
+    // 2단계(기능)에서 작성
+  </script>
+</body>
+</html>
