@@ -5,12 +5,178 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>용돈기입장</title>
   <style>
-    /* 3단계(디자인)에서 작성 */
+    /* 색과 형태는 KB국민은행 데스크톱 웹 관측값(design.md의 web- 토큰)을 참고.
+       로고, 전용 서체, 상품 이름은 쓰지 않는다. */
+    :root {
+      --yellow: oklch(0.874 0.163 91);
+      --yellow-on: oklch(0.825 0.163 83);
+      --title-text: oklch(0.303 0.028 55);
+      --text: oklch(0.402 0.016 71);
+      --strong: oklch(0.252 0 0);
+      --brown: oklch(0.518 0.034 67);
+      --bg: oklch(0.961 0 0);
+      --paper: #fff;
+      --rule: oklch(0.923 0.001 17);
+      --card-line: oklch(0.898 0 0);
+      --input-line: oklch(0.867 0 0);
+      --head: oklch(0.973 0.001 106);
+      /* 글자가 잘 읽히도록 문서의 파랑·주황보다 어둡게 조정 */
+      --income: oklch(0.52 0.15 259);
+      --expense: oklch(0.55 0.14 51);
+      /* 문서에 없는 색: 마이너스 잔액 전용 */
+      --negative: oklch(0.53 0.22 27);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0 20px 60px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "맑은 고딕", "Malgun Gothic", "돋움", Dotum, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    h1, h2 { color: var(--strong); }
+
+    h1 {
+      max-width: 980px;
+      margin: 24px auto 0;
+      padding: 0 30px;
+      background: var(--yellow);
+      color: var(--title-text);
+      font-size: 20px;
+      line-height: 50px;
+    }
+
+    /* 공책: 줄이 그어진 종이와 왼쪽 여백선 */
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 30px 30px 30px 60px;
+      border: 1px solid var(--card-line);
+      border-top: 0;
+      background:
+        linear-gradient(to right, transparent 39px, var(--brown) 39px, var(--brown) 40px, transparent 40px),
+        repeating-linear-gradient(to bottom, transparent 0, transparent 29px, var(--rule) 29px, var(--rule) 30px),
+        var(--paper);
+    }
+
+    section { margin-bottom: 30px; }
+    section:last-child { margin-bottom: 0; }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      line-height: 30px;
+    }
+
+    #balance {
+      margin: 0;
+      padding: 16px 24px;
+      border: 1px solid var(--card-line);
+      border-bottom: 4px solid var(--yellow);
+      background: var(--paper);
+      color: var(--strong);
+      font-size: 48px;
+      font-weight: 700;
+      text-align: right;
+    }
+    #balance.negative { color: var(--negative); }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 15px;
+      border: 1px solid var(--card-line);
+      background: var(--head);
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    input, select, button {
+      height: 35px;
+      border: 1px solid var(--input-line);
+      border-radius: 0;
+      background: var(--paper);
+      color: var(--strong);
+      font: inherit;
+    }
+    input, select { padding: 0 9px; }
+    #description { width: 220px; }
+    #amount { width: 130px; text-align: right; }
+
+    button { padding: 0 14px; cursor: pointer; }
+
+    button[type="submit"] {
+      min-width: 120px;
+      height: 40px;
+      border-color: var(--yellow-on);
+      background: var(--yellow);
+      color: var(--title-text);
+      font-weight: 700;
+    }
+    button[type="submit"]:hover { background: var(--yellow-on); }
+
+    #message { margin: 8px 0 0; color: var(--negative); }
+    #message:empty { display: none; }
+
+    /* 목록의 [삭제] 버튼 */
+    .btn-delete { height: 27px; padding: 0 9px; font-size: 12px; }
+
+    #ratio-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    #ratio-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 15px;
+      border: 1px solid var(--card-line);
+      background: var(--paper);
+    }
+    #ratio-list span { color: var(--expense); font-weight: 700; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--paper);
+    }
+    th, td {
+      height: 30px;
+      padding: 5px 10px;
+      border: 1px solid var(--rule);
+      text-align: left;
+    }
+    th {
+      border-top: 2px solid var(--brown);
+      background: var(--head);
+      font-weight: 400;
+    }
+    th:nth-child(3), td:nth-child(3) { text-align: right; }
+
+    /* 수입·지출 행 색 */
+    .income td:nth-child(3), .income td:nth-child(4) { color: var(--income); font-weight: 700; }
+    .expense td:nth-child(3), .expense td:nth-child(4) { color: var(--expense); font-weight: 700; }
   </style>
 </head>
 <body>
   <h1>용돈기입장</h1>
 
+  <main>
   <section>
     <h2>현재 잔액</h2>
     <p id="balance">0원</p>
@@ -18,7 +184,7 @@
 
   <section>
     <h2>기록 추가</h2>
-    <form id="record-form">
+    <form id="record-form" novalidate>
       <label>날짜
         <input type="date" id="date">
       </label>
@@ -44,6 +210,7 @@
       </label>
       <button type="submit">추가</button>
     </form>
+    <p id="message" role="alert"></p>
   </section>
 
   <section>
@@ -70,13 +237,177 @@
         </tr>
       </thead>
       <tbody id="record-list">
-        <!-- 2단계(기능)에서 기록이 채워짐 -->
       </tbody>
     </table>
   </section>
+  </main>
 
   <script>
-    // 2단계(기능)에서 작성
+    const STORAGE_KEY = "allowance-records";
+    const CATEGORIES = ["식비", "교통", "문화생활", "기타"];
+
+    const form = document.getElementById("record-form");
+    const dateInput = document.getElementById("date");
+    const descriptionInput = document.getElementById("description");
+    const amountInput = document.getElementById("amount");
+    const typeSelect = document.getElementById("type");
+    const categorySelect = document.getElementById("category");
+    const message = document.getElementById("message");
+    const balanceText = document.getElementById("balance");
+    const recordList = document.getElementById("record-list");
+
+    // 저장 형식: { id, date: "YYYY-MM-DD", description, amount, type: "income"|"expense", category }
+    let records = loadRecords();
+
+    function loadRecords() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return [];
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        } catch (error) {
+          // 아래에서 원본을 백업한다.
+        }
+        localStorage.setItem(STORAGE_KEY + "-backup", saved);
+        message.textContent = "저장된 기록을 읽지 못해 빈 목록으로 시작합니다.";
+      } catch (error) {
+        message.textContent = "이 브라우저에서는 저장소를 쓸 수 없어 기록이 남지 않습니다.";
+      }
+      return [];
+    }
+
+    function saveRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (error) {
+        message.textContent = "저장하지 못했습니다. 새로고침하면 방금 바꾼 내용이 사라집니다.";
+      }
+    }
+
+    function today() {
+      const now = new Date();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return `${now.getFullYear()}-${month}-${day}`;
+    }
+
+    function formatWon(amount) {
+      return amount.toLocaleString("ko-KR") + "원";
+    }
+
+    function sum(list) {
+      return list.reduce((total, record) => total + record.amount, 0);
+    }
+
+    function renderBalance() {
+      const income = sum(records.filter((record) => record.type === "income"));
+      const expense = sum(records.filter((record) => record.type === "expense"));
+      const balance = income - expense;
+      balanceText.textContent = formatWon(balance);
+      balanceText.classList.toggle("negative", balance < 0);
+    }
+
+    function renderRatios() {
+      const expenses = records.filter((record) => record.type === "expense");
+      const total = sum(expenses);
+      CATEGORIES.forEach((category) => {
+        const part = sum(expenses.filter((record) => record.category === category));
+        const percent = total === 0 ? 0 : Math.round((part / total) * 100);
+        document.querySelector(`[data-category="${category}"]`).textContent = percent + "%";
+      });
+    }
+
+    function renderList() {
+      // 최신 날짜가 위, 같은 날짜면 나중에 넣은 기록이 위
+      const sorted = [...records].reverse().sort((a, b) => b.date.localeCompare(a.date));
+
+      recordList.replaceChildren(...sorted.map((record) => {
+        const row = document.createElement("tr");
+        row.className = record.type;
+
+        [
+          record.date,
+          record.description,
+          formatWon(record.amount),
+          record.type === "income" ? "수입" : "지출",
+          record.category
+        ].forEach((value) => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.append(cell);
+        });
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn-delete";
+        button.textContent = "삭제";
+        button.addEventListener("click", () => deleteRecord(record));
+
+        const cell = document.createElement("td");
+        cell.append(button);
+        row.append(cell);
+        return row;
+      }));
+    }
+
+    function render() {
+      renderBalance();
+      renderRatios();
+      renderList();
+    }
+
+    function addRecord(event) {
+      event.preventDefault();
+
+      const date = dateInput.value;
+      const description = descriptionInput.value.trim();
+      const amount = Number(amountInput.value);
+
+      if (!date) return reject("날짜를 입력해 주세요.", dateInput);
+      if (!description) return reject("내용을 입력해 주세요.", descriptionInput);
+      if (!Number.isSafeInteger(amount) || amount <= 0) {
+        return reject("금액은 1원 이상의 정수로 입력해 주세요.", amountInput);
+      }
+
+      message.textContent = "";
+      records.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+        date,
+        description,
+        amount,
+        type: typeSelect.value,
+        category: categorySelect.value
+      });
+      saveRecords();
+      render();
+
+      // 날짜, 구분, 카테고리는 이어서 입력하기 쉽게 그대로 둔다.
+      descriptionInput.value = "";
+      amountInput.value = "";
+      descriptionInput.focus();
+    }
+
+    function reject(text, input) {
+      message.textContent = text;
+      input.focus();
+    }
+
+    function deleteRecord(target) {
+      if (!confirm(`"${target.description}" 기록을 삭제할까요?`)) return;
+      records = records.filter((record) => record.id !== target.id);
+      saveRecords();
+      render();
+    }
+
+    // 수입을 고르면 카테고리를 "기타"로, 지출로 돌아오면 "식비"로 맞춘다.
+    typeSelect.addEventListener("change", () => {
+      categorySelect.value = typeSelect.value === "income" ? "기타" : CATEGORIES[0];
+    });
+    form.addEventListener("submit", addRecord);
+
+    dateInput.value = today();
+    render();
   </script>
 </body>
 </html>
